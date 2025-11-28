@@ -34,7 +34,8 @@
 
                     <!-- Right: Details -->
                     <div class="p-6">
-                        <h3 class="text-2xl font-semibold text-gray-900 mb-4">{{ $lostItem->title }}</h3>
+                        <h3 class="text-2xl font-semibold text-gray-900 mb-2">{{ $lostItem->title }}</h3>
+                        <p class="text-sm text-gray-600 mb-4"><strong>Item #:</strong> {{ $lostItem->item_number ?? '-' }}</p>
 
                         <div class="space-y-3 text-gray-700">
                             <p><span class="font-medium text-gray-900">Category:</span> {{ $lostItem->category ?? 'N/A' }}</p>

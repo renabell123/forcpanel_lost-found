@@ -30,6 +30,15 @@ class LostItemController extends Controller
         ->where('organization_id', $organizationId)
         ->orderBy('created_at', 'desc');
 
+    // Filter by status: 'claimed' or 'unclaimed'
+    if ($request->filled('status') && $request->status !== '') {
+        if ($request->status === 'claimed') {
+            $query->where('status', 'claimed');
+        } elseif ($request->status === 'unclaimed') {
+            $query->whereIn('status', ['unresolved', 'under_review']);
+        }
+    }
+
     // Multiple keywords search
     if ($request->filled('search')) {
         $keywords = explode(' ', $request->search);
@@ -37,7 +46,8 @@ class LostItemController extends Controller
             foreach ($keywords as $keyword) {
                 $q->orWhere('title', 'like', "%$keyword%")
                   ->orWhere('category', 'like', "%$keyword%")
-                  ->orWhere('location', 'like', "%$keyword%");
+                  ->orWhere('location', 'like', "%$keyword%")
+                  ->orWhere('item_number', 'like', "%$keyword%");
             }
         });
     }
@@ -80,6 +90,12 @@ class LostItemController extends Controller
         }
 
         $lostItem->save();
+
+        // Generate an item number if not provided: ORG{orgId}-L{zero-padded id}
+        if (empty($lostItem->item_number)) {
+            $lostItem->item_number = 'ORG' . $lostItem->organization_id . '-L' . str_pad($lostItem->id, 6, '0', STR_PAD_LEFT);
+            $lostItem->save();
+        }
 
         // Send notification to organization admin about new lost item
         try {

@@ -11,7 +11,6 @@ use App\Http\Controllers\API\ClaimApiController;
 use App\Http\Controllers\API\NotificationApiController;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Log;
-use App\Http\Controllers\API\DeviceController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -413,41 +412,30 @@ Route::put('/mobile/notifications/{id}/read', function (Illuminate\Http\Request 
         ], 404);
     }
     
-    $notification = \App\Models\Notification::find($id);
+    // Find the notification and verify it's accessible to the user
+    // Use the same base query as the fetch endpoint - if a notification is visible
+    // (not hidden for this user) and matches the base query, allow marking as read
+    $notification = \App\Models\Notification::where(function($q) {
+        // Include all organization notifications
+        $q->where('notifiable_type', 'App\Models\Organization')
+          // Include all user notifications
+          ->orWhere('notifiable_type', 'App\Models\User');
+    })
+    ->visibleToUser($user->id)
+    ->where('id', $id)
+    ->first();
     
     if (!$notification) {
         return response()->json([
             'success' => false,
-            'message' => 'Notification not found'
+            'message' => 'Notification not found or not accessible'
         ], 404);
     }
     
-    // Check if this notification should be visible to the user (using same logic as fetch)
-    $shouldShow = true;
-    
-    // If it's a user notification, check if it's not related to user's own reports
-    if ($notification->notifiable_type === 'App\Models\User') {
-        // Skip if it's the user's own notification
-        if ($notification->notifiable_id === $user->id) {
-            $shouldShow = false;
-        }
-        
-        // Check if the notification is about the user's own reports
-        if (isset($notification->data['reporter_name'])) {
-            $reporterName = $notification->data['reporter_name'];
-            $userName = $user->first_name . ' ' . $user->last_name;
-            if ($reporterName === $userName) {
-                $shouldShow = false;
-            }
-        }
-    }
-    
-    if (!$shouldShow) {
-        return response()->json([
-            'success' => false,
-            'message' => 'Cannot mark this notification as read'
-        ], 403);
-    }
+    // If the notification passes the visibleToUser check, it means it's not hidden for this user
+    // and matches the base query. The GET endpoint applies additional client-side filters
+    // for display purposes, but those shouldn't prevent marking as read.
+    // If a user can see a notification (it's not hidden), they should be able to mark it as read.
     
     $notification->update([
         'user_read' => true,
@@ -739,8 +727,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/notifications/organization', [NotificationApiController::class, 'getOrganizationNotifications']);
     Route::get('/notifications/admin', [NotificationApiController::class, 'getAdminNotifications']);
     Route::get('/notifications/admin/stats', [NotificationApiController::class, 'getAdminStats']);
-    // Devices (register Expo push token)
-    Route::post('/devices', [DeviceController::class, 'store']);
     
 });
 

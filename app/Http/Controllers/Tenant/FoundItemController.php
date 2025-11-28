@@ -31,6 +31,15 @@ class FoundItemController extends Controller
         ->where('organization_id', $organizationId)
         ->orderBy('created_at', 'desc');
 
+    // Filter by status: 'claimed' or 'unclaimed'
+    if ($request->filled('status') && $request->status !== '') {
+        if ($request->status === 'claimed') {
+            $query->where('status', 'claimed');
+        } elseif ($request->status === 'unclaimed') {
+            $query->whereIn('status', ['unclaimed', 'unresolved']);
+        }
+    }
+
     // Multi-keyword search
     if ($request->filled('search')) {
         $keywords = explode(' ', $request->search);
@@ -38,7 +47,8 @@ class FoundItemController extends Controller
             foreach ($keywords as $keyword) {
                 $q->orWhere('title', 'like', "%$keyword%")
                   ->orWhere('category', 'like', "%$keyword%")
-                  ->orWhere('location', 'like', "%$keyword%");
+                  ->orWhere('location', 'like', "%$keyword%")
+                  ->orWhere('item_number', 'like', "%$keyword%");
             }
         });
     }
@@ -81,6 +91,12 @@ class FoundItemController extends Controller
         }
 
         $foundItem->save();
+
+        // Generate an item number if not provided: ORG{orgId}-F{zero-padded id}
+        if (empty($foundItem->item_number)) {
+            $foundItem->item_number = 'ORG' . $foundItem->organization_id . '-F' . str_pad($foundItem->id, 6, '0', STR_PAD_LEFT);
+            $foundItem->save();
+        }
 
         // 🔹 Match detection: check lost items in the same organization
         $organizationId = $foundItem->organization_id;

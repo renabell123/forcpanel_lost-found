@@ -11,8 +11,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Schema;
-use App\Models\UserDevice;
-use App\Services\ExpoPushService;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use App\Services\NotificationService;
@@ -135,21 +133,6 @@ class ClaimApiController extends Controller
         }
 
         // Do NOT notify the claimant about their own submission (per requirements)
-
-        // Notify org admins
-        try {
-            $expo = app(ExpoPushService::class);
-            $adminTokens = UserDevice::whereHas('user', function($q) use ($organizationId) {
-                $q->where('organization_id', $organizationId)->whereIn('role', ['admin','tenant']);
-            })->pluck('expo_push_token')->all();
-            $itemTitle = $foundItemId ? ($foundItem->title ?? 'Item') : ($lostItem->title ?? 'Item');
-            $expo->send($adminTokens, 'New claim filed', "A user filed a claim for {$itemTitle}. Awaiting in-person verification.", [
-                'type' => 'claim_filed',
-                'claim_id' => $claim->id,
-            ]);
-        } catch (\Throwable $e) {
-            Log::warning('Expo notify admins failed: '.$e->getMessage());
-        }
 
         if ($organizationId && Schema::hasColumn('users', 'organization_id')) {
             $user = \App\Models\User::find($userId);

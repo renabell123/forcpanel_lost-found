@@ -16,6 +16,8 @@ use App\Http\Controllers\User\DashboardController as UserDashboardController;
 use App\Http\Controllers\User\LostItemController as UserLostItemController;
 use App\Http\Controllers\User\FoundItemController as UserFoundItemController;
 use App\Http\Controllers\User\ClaimController as UserClaimController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\TrialController;
 
 /*
 |--------------------------------------------------------------------------
@@ -29,9 +31,15 @@ use App\Http\Controllers\User\ClaimController as UserClaimController;
 */
 
 // Public routes
-Route::get('/', function () {
-    return view('auth.login');
-});
+Route::get('/', [App\Http\Controllers\LandingPageController::class, 'index'])->name('landing');
+
+// Organization Registration
+Route::get('/register-organization', [App\Http\Controllers\OrganizationRegistrationController::class, 'showRegistrationForm'])->name('organization.register.form');
+Route::post('/register-organization', [App\Http\Controllers\OrganizationRegistrationController::class, 'register'])->name('organization.register');
+
+// Subscription / Payment
+Route::get('/subscription/payment/{organization}', [App\Http\Controllers\SubscriptionController::class, 'showPayment'])->name('subscription.payment');
+Route::post('/subscription/payment/{organization}', [App\Http\Controllers\SubscriptionController::class, 'submitPayment'])->name('subscription.payment.submit');
 
 // Test route for PDF generation
 Route::get('/test-pdf', function () {
@@ -426,3 +434,9 @@ Route::get('/home', function() {
     }
     return redirect()->route('login');
 })->name('home');
+
+Route::middleware('auth')->group(function () {
+    Route::get('org/{org}/payment', [PaymentController::class, 'showForm'])->name('org.payment.show');
+    Route::post('org/{org}/payment', [PaymentController::class, 'submit'])->name('org.payment.submit');
+    Route::post('org/{org}/start-trial', [TrialController::class, 'start'])->name('org.trial.start');
+});

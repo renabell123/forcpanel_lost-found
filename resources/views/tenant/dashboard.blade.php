@@ -19,6 +19,7 @@
             </div>
         </div>
         <p class="text-sm text-gray-600">Total lost items reported</p>
+        <a href="{{ route('tenant.lost-items.index') }}" class="text-indigo-600 hover:text-indigo-800 text-xs mt-2 inline-block">View All →</a>
     </div>
 
     <!-- Found Items Stats -->
@@ -33,6 +34,7 @@
             </div>
         </div>
         <p class="text-sm text-gray-600">Total found items collected</p>
+        <a href="{{ route('tenant.found-items.index') }}" class="text-indigo-600 hover:text-indigo-800 text-xs mt-2 inline-block">View All →</a>
     </div>
 
     <!-- Pending Claims -->
@@ -57,10 +59,10 @@
         <div class="bg-white rounded-lg shadow-lg border-t-4 border-blue-500 p-6 hover:shadow-xl transition-shadow duration-300 h-full">
             <div class="flex items-center mb-4">
                 <div class="p-3 rounded-full bg-blue-100 mr-4">
-                    <i class="fas fa-exclamation-circle text-blue-500 text-xl"></i>
+                    <i class="fas fa-inbox text-blue-500 text-xl"></i>
                 </div>
                 <div>
-                    <p class="text-gray-500 text-sm">Unclaimed Items</p>
+                    <p class="text-gray-500 text-sm">UNCLAIMED Items</p>
                     <h3 class="font-bold text-2xl">{{ $unclaimedItemsCount }}</h3>
                 </div>
             </div>
@@ -74,7 +76,7 @@
                     <i class="fas fa-check-circle text-indigo-500 text-xl"></i>
                 </div>
                 <div>
-                    <p class="text-gray-500 text-sm">Claimed Items</p>
+                    <p class="text-gray-500 text-sm">CLAIMED Items</p>
                     <h3 class="font-bold text-2xl">{{ $claimedItemsCount }}</h3>
                 </div>
             </div>

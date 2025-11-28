@@ -7,8 +7,16 @@
 <div class="mb-6 flex justify-between items-center">
     <h3 class="text-lg font-semibold">Lost Items</h3>
 
-    <!-- Search Form -->
+    <!-- Search & Filter Form -->
     <form action="{{ route('tenant.lost-items.index') }}" method="GET" class="flex space-x-2">
+        <!-- Status Filter -->
+        <select name="status" class="px-3 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500"
+                onchange="this.form.submit()">
+            <option value="">All Items</option>
+            <option value="claimed" {{ request('status') === 'claimed' ? 'selected' : '' }}>Claimed</option>
+            <option value="unclaimed" {{ request('status') === 'unclaimed' ? 'selected' : '' }}>Unclaimed</option>
+        </select>
+
         <input type="text" name="search" placeholder="Search by keywords..."
                value="{{ request('search') }}"
                class="px-3 py-1 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500">
@@ -49,6 +57,7 @@
             <table class="min-w-full divide-y divide-gray-200">
             <thead class="bg-gray-50">
                 <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 120px;">Item #</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 180px;">Picture</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 200px;">Title</th>
                     <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
@@ -62,6 +71,11 @@
             <tbody class="bg-white divide-y divide-gray-200">
                 @foreach($lostItems as $item)
                     <tr>
+                        <!-- Item Number -->
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-700 font-medium">
+                            {{ $item->item_number ?? '-' }}
+                        </td>
+
                         <!-- Image -->
                         <td class="px-6 py-4 whitespace-nowrap">
                             @if($item->image_url)
@@ -97,25 +111,13 @@
 
                         <!-- Status -->
                         <td class="px-6 py-4 whitespace-nowrap">
-                            @if($item->status === 'unresolved')
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
-                                    Unresolved
-                                </span>
-                            @elseif($item->status === 'under_review')
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
-                                    Under Review
-                                </span>
-                            @elseif($item->status === 'claimed')
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
-                                    Claimed
-                                </span>
-                            @elseif($item->status === 'cancelled')
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                    Cancelled
+                            @if($item->status === 'claimed')
+                                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-green-100 text-green-800">
+                                    <i class="fas fa-check-circle mr-1"></i> CLAIMED
                                 </span>
                             @else
-                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
-                                    {{ ucfirst($item->status) }}
+                                <span class="inline-flex items-center px-3 py-1.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">
+                                    <i class="fas fa-inbox mr-1"></i> UNCLAIMED
                                 </span>
                             @endif
                         </td>

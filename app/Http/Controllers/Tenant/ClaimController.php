@@ -8,8 +8,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
-use App\Models\UserDevice;
-use App\Services\ExpoPushService;
 use App\Services\NotificationService;
 use App\Services\SmsService;
 
@@ -228,19 +226,6 @@ class ClaimController extends Controller
             ]);
         }
 
-        // Also send push notification for mobile app
-        try {
-            $expo = app(ExpoPushService::class);
-            $tokens = UserDevice::where('user_id', $claim->user_id)->pluck('expo_push_token')->all();
-            $itemTitle = optional($claim->foundItem)->title ?? optional($claim->lostItem)->title ?? 'Item';
-            $expo->send($tokens, 'Visit office for verification', "Your claim for {$itemTitle} has been approved. Please visit the office for in-person verification.", [
-                'type' => 'claim_approved', 
-                'claim_id' => $claim->id,
-                'claim_code' => $claim->claim_code,
-            ]);
-        } catch (\Throwable $e) { 
-            Log::warning('Expo notify approve failed: '.$e->getMessage()); 
-        }
 
         // Do NOT update item status yet - that happens after successful in-person verification via "Claim" button
 
@@ -324,15 +309,6 @@ class ClaimController extends Controller
             ]);
         }
 
-        // Also send push notification for mobile app
-        try {
-            $expo = app(ExpoPushService::class);
-            $tokens = UserDevice::where('user_id', $claim->user_id)->pluck('expo_push_token')->all();
-            $itemTitle = optional($claim->foundItem)->title ?? optional($claim->lostItem)->title ?? 'Item';
-            $expo->send($tokens, 'Claim rejected', "Your claim for {$itemTitle} was rejected after verification.", [
-                'type' => 'claim_rejected', 'claim_id' => $claim->id,
-            ]);
-        } catch (\Throwable $e) { Log::warning('Expo notify reject failed: '.$e->getMessage()); }
 
         return redirect()->back()->with('success', 'Claim has been rejected successfully.');
     }

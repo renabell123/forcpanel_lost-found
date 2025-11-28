@@ -11,12 +11,24 @@ class Organization extends Model
 
     protected $fillable = [
         'name',
+        'organization_type',
         'address',
+        'city_province',
+        'contact_number',
         'logo',
         'color_theme',
         'sidebar_bg',
         'claim_location',
         'office_hours',
+        'subscription_status',
+        'subscription_type',
+        'trial_ends_at',
+        'gcash_reference',
+        'gcash_receipt_path',
+    ];
+
+    protected $casts = [
+        'trial_ends_at' => 'datetime',
     ];
 
     // If you want the API to include the logo_url attribute

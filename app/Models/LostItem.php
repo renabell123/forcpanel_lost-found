@@ -18,6 +18,7 @@ class LostItem extends Model
     protected $fillable = [
         'user_id',
         'organization_id',
+        'item_number',
         'title',
         'description',
         'category',
